@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets / local config
+.env
+.streamlit/secrets.toml
+
+# Generated audio
+*.wav
+*.mp3
+
+# Large model files (download with scripts/download_voice.py)
+voices/*.onnx
+voices/*.onnx.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

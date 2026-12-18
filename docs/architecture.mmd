@@ -1,0 +1,9 @@
+flowchart LR
+    A[User speaks into microphone] --> B[Streamlit audio input]
+    B --> C[Faster-Whisper STT]
+    C --> D[Recognized text]
+    D --> E[Ollama - Qwen2.5 3B]
+    F[Conversation history] --> E
+    E --> G[Generated answer]
+    G --> H[Piper TTS]
+    H --> I[WAV audio playback]
