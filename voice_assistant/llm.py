@@ -1,24 +1,22 @@
-"""Local LLM inference through Ollama."""
+"""Chat with a local Ollama model."""
+import json
+import urllib.error
+import urllib.request
+
 from . import config
 
 
-def trim_history(messages: list[dict], max_messages: int | None = None) -> list[dict]:
-    """Keep the system prompt plus the most recent `max_messages` messages."""
-    limit = config.MAX_HISTORY_MESSAGES if max_messages is None else max_messages
-    if not messages:
-        return messages
-    system, rest = messages[:1], messages[1:]
-    if messages[0].get("role") != "system":
-        system, rest = [], messages
-    return system + rest[-limit:] if limit > 0 else system
-
-
-def ask_local_llm(messages: list[dict]) -> str:
-    import ollama
-
-    response = ollama.chat(
-        model=config.LLM_MODEL,
-        messages=trim_history(messages),
-        options={"temperature": config.LLM_TEMPERATURE},
-    )
-    return response["message"]["content"].strip()
+def ask_local_llm(messages):
+    """Send the system prompt plus recent history and return the reply."""
+    trimmed = messages[:1] + messages[1:][-config.MAX_HISTORY_MESSAGES:]
+    body = {"model": config.LLM_MODEL, "messages": trimmed, "stream": False,
+            "options": {"num_predict": 200}}
+    request = urllib.request.Request(
+        config.OLLAMA_URL + "/api/chat", data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=180) as response:
+            return json.load(response)["message"]["content"].strip()
+    except urllib.error.URLError as error:
+        raise RuntimeError(f"Ollama request failed ({error}). Is Ollama running and "
+                           f"{config.LLM_MODEL} pulled?") from error

@@ -1,4 +1,6 @@
-streamlit>=1.40
-faster-whisper>=1.1
-ollama>=0.4
-piper-tts>=1.2
+streamlit
+faster-whisper
+piper-tts
+sounddevice
+webrtcvad-wheels
+numpy

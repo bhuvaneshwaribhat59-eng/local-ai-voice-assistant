@@ -1,19 +1,15 @@
-"""Central configuration. Every value can be overridden with an environment variable."""
+"""Settings. Each can be overridden with an environment variable."""
 import os
+from pathlib import Path
 
+VOICES = Path(__file__).resolve().parent.parent / "voices"
 LLM_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:3b")
-WHISPER_SIZE = os.getenv("WHISPER_MODEL", "base")
-PIPER_MODEL = os.getenv("PIPER_MODEL", "voices/en_US-lessac-medium.onnx")
-
-# Keep only the last N chat messages (plus the system prompt) so prompt size,
-# and therefore LLM latency, stays bounded in long conversations.
-MAX_HISTORY_MESSAGES = int(os.getenv("MAX_HISTORY_MESSAGES", "12"))
-
-LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0.5"))
-
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
+WHISPER_SIZE = os.getenv("WHISPER_SIZE", "base")
+PIPER_MODEL = os.getenv("PIPER_MODEL", str(VOICES / "en_US-lessac-medium.onnx"))
+PIPER_HINDI_MODEL = os.getenv("PIPER_HINDI_MODEL", str(VOICES / "hi_IN-pratham-medium.onnx"))
+MAX_HISTORY_MESSAGES = 12
 SYSTEM_PROMPT = (
-    "You are a helpful, friendly voice assistant. Give clear, concise answers "
-    "that sound natural when spoken: short sentences, no markdown, no bullet "
-    "points, no emojis. If the user asks a follow-up, use the conversation "
-    "history. Reply in the language used by the user when possible."
+    "You are a friendly voice assistant. Reply in the user's language (English or Hindi; "
+    "write Hindi in Devanagari). Use one to three short sentences. No markdown, lists or emojis."
 )

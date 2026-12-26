@@ -1,23 +1,24 @@
-"""Speech-to-Text with Faster-Whisper (CPU, INT8 by default)."""
+"""Speech to text with Faster-Whisper on CPU."""
 from functools import lru_cache
+
+from faster_whisper import WhisperModel
 
 from . import config
 
 
 @lru_cache(maxsize=1)
-def load_whisper():
-    from faster_whisper import WhisperModel
-
-    # CPU INT8 is the most portable setting for a laptop without CUDA.
+def _model():
     return WhisperModel(config.WHISPER_SIZE, device="cpu", compute_type="int8")
 
 
-def transcribe_audio(audio_path: str) -> tuple[str, str]:
-    """Return (transcript, detected_language_code).
+def _run(path, language=None):
+    segments, info = _model().transcribe(path, vad_filter=True, language=language)
+    return " ".join(s.text.strip() for s in segments).strip(), info.language
 
-    The language is auto-detected, which is what enables Hindi + English input.
-    """
-    model = load_whisper()
-    segments, info = model.transcribe(audio_path, beam_size=1, vad_filter=True)
-    text = " ".join(segment.text.strip() for segment in segments).strip()
-    return text, info.language
+
+def transcribe_audio(path, language=None):
+    """Return (text, language code). language=None means auto-detect."""
+    text, detected = _run(path, language)
+    if language is None and detected == "ur":
+        text, detected = _run(path, "hi")
+    return text, detected
